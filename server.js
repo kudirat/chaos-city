@@ -123,6 +123,7 @@ let isCascade = false
 const timingGap = 1600 //time between beats
 
 app.use(express.static(path.join(__dirname, 'public')))
+
 //set initial page
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public/index.html'))
@@ -139,36 +140,17 @@ app.get('/controller', (req, res) => {
 })
 
 server.listen(3000, () => {
-  console.log('server is running like a boss ass bitch on port 3000...')
+  console.log('server is running on port 3000...')
 })
 
 io.on('connection', socket => {
 
-  const {role, token } = socket.handshake.query
-  //someone joined!
-  connectionCnt++
-
-  if (connectionCnt === 1) {
-    if(role === 'unassigned') {
-    console.log('user or admin is connected: ' + socket.id)
-    if (adminToken && token === adminToken) {
+  
     console.log(env_nodes)
     const initial_state = socket.emit('state', env_nodes)
     console.log('initial environment state: ', env_nodes)
 
-    socket.emit('redirect to home', {url: '/city.html', token: adminToken})
-    }
-    
-  }
-}
-   else {
-    console.log('user connected: ' + socket.id)
-    console.log(env_nodes)
-    const initial_state = socket.emit('state', env_nodes)
-    console.log('initial environmentstate: ', env_nodes)
 
-    socket.emit('redirect to controller', {url: '/controller.html'})
-  }
   // setTimeout(() => {
   //     crash_node()
   // }, 5000)
