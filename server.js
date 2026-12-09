@@ -124,14 +124,26 @@ const timingGap = 1600 //time between beats
 
 //controller variables
 
-const elementToHover = document.getElementById('elementToHover')
-const elementToPopup = document.getElementById('elementToPopup')
+const infoIcon = document.getElementById('info-icon')
+const infoPanel = document.getElementById('info-panel')
 
-elementToHover.addEventListener('mouseenter', () => {
+infoIcon.addEventListener('mouseenter', () => {
   elementToPopup.style.display = 'block'
 })
 
-elementToHover.addEventListener('mouseleave', () => {
+infoIcon.addEventListener('mouseleave', () => {
+  elementToPopup.style.display = 'none'
+})
+
+// city variables
+const healthIcon = document.getElementById('health-icon')
+const healthPanel = document.getElementById('health-panel')
+
+healthIcon.addEventListener('mouseenter', () => {
+  elementToPopup.style.display = 'block'
+})
+
+healthIcon.addEventListener('mouseleave', () => {
   elementToPopup.style.display = 'none'
 })
 
