@@ -122,6 +122,19 @@ let BEAT_GAP = 1200
 let isCascade = false
 const timingGap = 1600 //time between beats
 
+//controller variables
+
+const elementToHover = document.getElementById('elementToHover')
+const elementToPopup = document.getElementById('elementToPopup')
+
+elementToHover.addEventListener('mouseenter', () => {
+  elementToPopup.style.display = 'block'
+})
+
+elementToHover.addEventListener('mouseleave', () => {
+  elementToPopup.style.display = 'none'
+})
+
 app.use(express.static(path.join(__dirname, 'public')))
 
 //set initial page

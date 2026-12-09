@@ -6,7 +6,8 @@ socket.on('state', (incomingNodes) => {
 })
 
 function setup() {
-    createCanvas(windowWidth, windowHeight)
+    const renderCanvas = createCanvas(windowWidth, windowHeight)
+    renderCanvas.parent('city-container')
     textAlign(CENTER, CENTER)
     textSize(16)
 }
@@ -19,6 +20,8 @@ function draw() {
         noLoop()
         return
     }
+
+    loop() //keep loop running if nodes is not empty
 
     noStroke()
     const pulse = 1 + 0.1 * cos(millis() / 400)
