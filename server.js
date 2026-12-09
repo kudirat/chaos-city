@@ -122,31 +122,6 @@ let BEAT_GAP = 1200
 let isCascade = false
 const timingGap = 1600 //time between beats
 
-//controller variables
-
-const infoIcon = document.getElementById('info-icon')
-const infoPanel = document.getElementById('info-panel')
-
-infoIcon.addEventListener('mouseenter', () => {
-  elementToPopup.style.display = 'block'
-})
-
-infoIcon.addEventListener('mouseleave', () => {
-  elementToPopup.style.display = 'none'
-})
-
-// city variables
-const healthIcon = document.getElementById('health-icon')
-const healthPanel = document.getElementById('health-panel')
-
-healthIcon.addEventListener('mouseenter', () => {
-  elementToPopup.style.display = 'block'
-})
-
-healthIcon.addEventListener('mouseleave', () => {
-  elementToPopup.style.display = 'none'
-})
-
 app.use(express.static(path.join(__dirname, 'public')))
 
 //set initial page
@@ -174,8 +149,10 @@ io.on('connection', socket => {
     console.log(env_nodes)
     const initial_state = socket.emit('state', env_nodes)
     console.log('initial environment state: ', env_nodes)
-
-
+  
+  socket.on('crash power', () => {
+  crash_node()
+})
   // setTimeout(() => {
   //     crash_node()
   // }, 5000)

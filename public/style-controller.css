@@ -48,6 +48,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    position: relative;
 }
 
 #chaos-container-title h2 {
@@ -58,8 +59,52 @@ body {
     margin: 0;
 }
 
-#chaos-container-title h2 span::before {
-    content: "\1F6C8";
+#info-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    color: white;
+    background: transparent;
+    border: 1px solid white;
+    border-radius: 50%;
+    font: inherit;
+    line-height: 1;
+    cursor: help;
+}
+
+#info-icon::before {
+    content: "i";
+}
+
+#info-panel {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    right: 1rem;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 0.75rem 1rem;
+    color: white;
+    background: #101818;
+    border: 1px solid white;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+#info-panel ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+#info-panel > ul > li + li {
+    margin-top: 0.75rem;
+}
+
+#info-panel h3,
+#info-panel h4,
+#info-panel p {
+    margin: 0.25rem 0;
 }
 
 .btn {
