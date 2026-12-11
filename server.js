@@ -144,11 +144,10 @@ server.listen(3000, () => {
 })
 
 io.on('connection', socket => {
-
-  
+ 
     console.log(env_nodes)
     const initial_state = socket.emit('state', env_nodes)
-    console.log('initial environment state: ', env_nodes)
+    console.log('initial environment state: ', initial_state)
   
   socket.on('crash power', () => {
   crash_node()

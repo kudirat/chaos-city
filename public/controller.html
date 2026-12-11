@@ -10,8 +10,21 @@
     </div>
     <div id="main-chaos-container">
         <div id="chaos-container-title">
-            <h2>Cause Some Chaos <button id="info-icon" type="button" aria-label="Show environment details" aria-expanded="false"></button></h2>
-            <div id="info-panel" hidden aria-label="Environment nodes"></div>
+            <h2>Cause Some Chaos <button id="info-icon" type="button" aria-label="Show environment details" aria-expanded="false" aria-controls="info-panel"></button></h2>
+            <div id="info-panel" hidden aria-label="Environment nodes">
+                <h2> Info Panel </h2>
+                <table id="info-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Node</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Health</th>
+                            <th scope="col">Dependency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="info-table-body"></tbody>
+                </table>
+            </div>
         </div>
         <button class="btn" id="crash-power-btn">Crash Power</button>
         <button class="btn" id="crash-transit-btn">Disrupt Transit</button>

@@ -79,32 +79,51 @@ body {
 #info-panel {
     position: absolute;
     z-index: 1;
-    top: 100%;
-    right: 1rem;
-    width: min(28rem, calc(100vw - 2rem));
-    max-height: 50vh;
-    overflow-y: auto;
-    padding: 0.75rem 1rem;
+    left: 50%;
+    bottom: 5px;
+    transform: translateX(-50%);
+    width: min(80vw, 72rem);
+    height: 80vh;
+    overflow: auto;
+    padding: 1rem;
     color: white;
-    background: #101818;
+    background: #101818f1;
     border: 1px solid white;
     border-radius: 5px;
     box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 50vh;
 }
 
-#info-panel ul {
-    margin: 0;
-    padding-left: 1.25rem;
+#info-panel[hidden] {
+    display: none;
 }
 
-#info-panel > ul > li + li {
-    margin-top: 0.75rem;
+#info-panel h2 {
+    margin: 0 0 0.75rem;
 }
 
-#info-panel h3,
-#info-panel h4,
-#info-panel p {
-    margin: 0.25rem 0;
+table, th, td {
+    border: 1px solid white;
+}
+
+th,
+td {
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+#info-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+#info-table td {
+    overflow-wrap: anywhere;
 }
 
 .btn {
