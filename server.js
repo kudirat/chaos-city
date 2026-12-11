@@ -22,9 +22,9 @@ const env_nodes = [
     dependsOn: [],
     clusterFailureMode: 'shared',
     clusters: [
-  { id: 'a', x: 0.44, y: 0.44, health: 100 },
-  { id: 'b', x: 0.51, y: 0.48, health: 100 },
-  { id: 'c', x: 0.58, y: 0.53, health: 100 }
+  { id: 'power - a', x: 0.44, y: 0.44, health: 100 },
+  { id: 'power - b', x: 0.51, y: 0.48, health: 100 },
+  { id: 'power - c', x: 0.65, y: 0.53, health: 100 }
 ],
   },
   {
@@ -40,16 +40,17 @@ const env_nodes = [
     dependsOn: [{ id: 'power', weight: 1.0 }],
     clusterFailureMode: 'independent',
     clusters: [
-  { id: 'a', x: 0.25, y: 0.12, health: 100 },
-  { id: 'b', x: 0.20, y: 0.15, health: 100 },
-  { id: 'c', x: 0.19, y: 0.13, health: 100 }]
+  { id: 'water - a', x: 0.20, y: 0.12, health: 100 },
+  { id: 'water - b', x: 0.30, y: 0.20, health: 100 },
+  { id: 'water - c', x: 0.25, y: 0.30, health: 100 },
+  { id: 'water - d', x: 0.35, y: 0.40, health: 100 }]
   },
   {
     id: 'food',
     description:
       'Food is essential for human survival and well-being. It provides the necessary nutrients for growth, development, and maintenance of the body. Access to nutritious and sufficient food is a basic human need, yet millions of people worldwide suffer from hunger and malnutrition.',
-    x: 0.45,
-    y: 0.12,
+    x: 0.85,
+    y: 0.50,
     color: [
       { colorOne: '#fdef4e40', colorTwo: '#ff4d0040', colorThree: '#80130040' }
     ],
@@ -58,7 +59,10 @@ const env_nodes = [
       { id: 'power', weight: 1.0 },
       { id: 'water', weight: 0.25 }
     ],
-    clusterFailureMode: 'independent'
+    clusterFailureMode: 'independent',
+    clusters: [
+  { id: 'food - a', x: 0.85, y: 0.50, health: 100 },
+  { id: 'food - b', x: 0.10, y: 0.60, health: 100 }]
   },
   {
     id: 'transit',
@@ -71,14 +75,18 @@ const env_nodes = [
     ],
     health: 100,
     dependsOn: [{ id: 'power', weight: 1.0 }],
-    clusterFailureMode: 'independent'
+    clusterFailureMode: 'independent',
+    clusters: [
+  { id: 'transit - a', x: 0.50, y: 0.85, health: 100 },
+  { id: 'transit - b', x: 0.10, y: 0.50, health: 100 },
+  { id: 'transit - c', x: 0.90, y: 0.20, health: 100 }]
   },
   {
     id: 'home',
     description:
       'Home is a place of residence and a source of security and comfort. It is a fundamental human need and a cornerstone of social stability. Access to safe and affordable housing is essential for overall well-being and development.',
-    x: 0.86,
-    y: 0.52,
+    x: 0.50,
+    y: 0.10,
     color: [
       { colorOne: '#797D6240', colorTwo: '#F1DCA740', colorThree: '#B5846340' }
     ],
