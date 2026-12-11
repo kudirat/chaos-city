@@ -12,7 +12,7 @@ body {
 }
 
 #city-container {
-    flex: 0 0 70vh;
+    flex: 0 0 80vh;
     width: 100vw;
     min-height: 0;
     overflow: hidden;

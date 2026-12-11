@@ -16,10 +16,16 @@ const env_nodes = [
     x: 0.51,
     y: 0.48,
     color: [
-      { colorOne: '#ffe18d', colorTwo: '#60ccc2', colorThree: '#0f776d' }
+      { colorOne: '#ffe18d40', colorTwo: '#ffd00040', colorThree: '#fbff7e40' }
     ],
     health: 100,
-    dependsOn: []
+    dependsOn: [],
+    clusterFailureMode: 'shared',
+    clusters: [
+  { id: 'a', x: 0.44, y: 0.44, health: 100 },
+  { id: 'b', x: 0.51, y: 0.48, health: 100 },
+  { id: 'c', x: 0.58, y: 0.53, health: 100 }
+],
   },
   {
     id: 'water',
@@ -28,25 +34,31 @@ const env_nodes = [
     x: 0.18,
     y: 0.12,
     color: [
-      { colorOne: '#00FFF0', colorTwo: '#29CCC1', colorThree: '#3D6663' }
+      { colorOne: '#00FFF040', colorTwo: '#29CCC140', colorThree: '#67dfd740' }
     ],
     health: 100,
-    dependsOn: [{ id: 'power', weight: 1.0 }]
+    dependsOn: [{ id: 'power', weight: 1.0 }],
+    clusterFailureMode: 'independent',
+    clusters: [
+  { id: 'a', x: 0.25, y: 0.12, health: 100 },
+  { id: 'b', x: 0.20, y: 0.15, health: 100 },
+  { id: 'c', x: 0.19, y: 0.13, health: 100 }]
   },
   {
     id: 'food',
     description:
       'Food is essential for human survival and well-being. It provides the necessary nutrients for growth, development, and maintenance of the body. Access to nutritious and sufficient food is a basic human need, yet millions of people worldwide suffer from hunger and malnutrition.',
-    x: 0.86,
+    x: 0.45,
     y: 0.12,
     color: [
-      { colorOne: '#fdef4e', colorTwo: '#ffd152', colorThree: '#fe5234' }
+      { colorOne: '#fdef4e40', colorTwo: '#ff4d0040', colorThree: '#80130040' }
     ],
     health: 100,
     dependsOn: [
       { id: 'power', weight: 1.0 },
       { id: 'water', weight: 0.25 }
-    ]
+    ],
+    clusterFailureMode: 'independent'
   },
   {
     id: 'transit',
@@ -55,10 +67,11 @@ const env_nodes = [
     x: 0.15,
     y: 0.53,
     color: [
-      { colorOne: '#9A38A1', colorTwo: '#009952', colorThree: '#D82233' }
+      { colorOne: '#dc13eb40', colorTwo: '#f4089240', colorThree: '#D8223340' }
     ],
     health: 100,
-    dependsOn: [{ id: 'power', weight: 1.0 }]
+    dependsOn: [{ id: 'power', weight: 1.0 }],
+    clusterFailureMode: 'independent'
   },
   {
     id: 'home',
@@ -67,14 +80,15 @@ const env_nodes = [
     x: 0.86,
     y: 0.52,
     color: [
-      { colorOne: '#797D62', colorTwo: '#F1DCA7', colorThree: '#B58463' }
+      { colorOne: '#797D6240', colorTwo: '#F1DCA740', colorThree: '#B5846340' }
     ],
     health: 100,
     dependsOn: [
       { id: 'power', weight: 1.0 },
       { id: 'water', weight: 1.0 },
       { id: 'food', weight: 0.25 }
-    ]
+    ],
+    clusterFailureMode: 'independent'
   },
   {
     id: 'school',
@@ -83,14 +97,15 @@ const env_nodes = [
     x: 0.86,
     y: 0.82,
     color: [
-      { colorOne: '#0066CC', colorTwo: '#FFA500', colorThree: '#FF0F0F' }
+      { colorOne: '#00ffb340', colorTwo: '#003cff40', colorThree: '#000dff40' }
     ],
     health: 100,
     dependsOn: [
       { id: 'power', weight: 1.0 },
       { id: 'transit', weight: 1.0 },
       { id: 'food', weight: 0.25 }
-    ]
+    ],
+    clusterFailureMode: 'independent'
   },
   {
     id: 'work',
@@ -99,14 +114,15 @@ const env_nodes = [
     x: 0.13,
     y: 0.84,
     color: [
-      { colorOne: '#ffcc3b', colorTwo: '#d9750d', colorThree: '#196ea9' }
+      { colorOne: '#83ff3b40', colorTwo: '#0dd92c40', colorThree: '#00633340' }
     ],
     health: 100,
     dependsOn: [
       { id: 'power', weight: 1.0 },
       { id: 'transit', weight: 1.0 },
       { id: 'food', weight: 0.25 }
-    ]
+    ],
+    clusterFailureMode: 'independent'
   }
   // {
   //     id: "hospital",
@@ -117,12 +133,19 @@ const env_nodes = [
   //     dependsOn: [{id: "power", weight: 1.0}, {id: "transit", weight: 1.00}, {id: "food", weight: 0.25}]
   // },
 ]
-const beats = [['power'], ['water', 'food'], ['transit', 'work'], ['home']]
-let BEAT_GAP = 1200
-let isCascade = false
-const timingGap = 1600 //time between beats
+const nodesById = new Map(env_nodes.map(node => [node.id, node]))
+const beatsByFault = {
+  power: [['power'], ['water', 'food'], ['transit', 'work'], ['home']],
+  water: [['water'], ['food', 'home']],
+  transit: [['transit'], ['school', 'work']],
+  work: [['work']]
+}
+const BEAT_GAP = 1200
+const activeCascades = new Map()
+let nextCascadeId = 0
 
 app.use(express.static(path.join(__dirname, 'public')))
+app.use('/audio', express.static(path.join(__dirname, 'audio')))
 
 //set initial page
 app.get('/', (req, res) => {
@@ -144,48 +167,60 @@ server.listen(3000, () => {
 })
 
 io.on('connection', socket => {
- 
-    console.log(env_nodes)
-    const initial_state = socket.emit('state', env_nodes)
-    console.log('initial environment state: ', initial_state)
-  
-  socket.on('crash power', () => {
-  crash_node()
-})
-  // setTimeout(() => {
-  //     crash_node()
-  // }, 5000)
+  socket.emit('state', env_nodes)
+  socket.on('crash node', nodeId => {
+    crash_node(nodeId)
+  })
 })
 
-function crash_node () {
-  if (isCascade) {
-    console.log('we are cascading')
+function crash_node (nodeId) {
+  const beats = beatsByFault[nodeId]
+  if (!nodesById.has(nodeId) || !beats) {
+    console.warn(`Ignoring fault request for unknown node "${nodeId}"`)
     return
   }
-  console.log('we are not cascading. Triggering cascade...')
-  isCascade = true
+
+  console.log(`Starting "${nodeId}" failure cascade`)
+  const cascadeId = nextCascadeId++
+  activeCascades.set(cascadeId, new Set())
 
   beats.forEach((group, groupIndex) => {
-    const groupDelay = groupIndex * BEAT_GAP
     setTimeout(() => {
-      for (const node of env_nodes) {
-        if (group.includes(node.id)) {
-          node.health = 0
-          console.log('node ' + node.id + ' has crashed')
-        }
+      const failedNodeIds = activeCascades.get(cascadeId)
+      if (!failedNodeIds) {
+        return
       }
-      io.emit('state', env_nodes)
-    }, groupDelay)
+
+      for (const id of group) {
+        failedNodeIds.add(id)
+        console.log(`Node "${id}" has crashed`)
+      }
+      broadcastCascadeState()
+    }, groupIndex * BEAT_GAP)
   })
 
-  const resetDelay = beats.length * BEAT_GAP + recoveryTime
-
   setTimeout(() => {
-    for (const node of env_nodes) {
-      node.health = 100
-      console.log('node ' + node.id + ' has recovered')
+    activeCascades.delete(cascadeId)
+    broadcastCascadeState()
+    console.log(`"${nodeId}" failure cascade has recovered`)
+  }, beats.length * BEAT_GAP + recoveryTime)
+}
+
+function broadcastCascadeState () {
+  const failedNodeIds = new Set()
+  for (const cascadeNodeIds of activeCascades.values()) {
+    for (const id of cascadeNodeIds) {
+      failedNodeIds.add(id)
     }
-    io.emit('state', env_nodes)
-    isCascade = false
-  }, resetDelay)
+  }
+
+  for (const node of env_nodes) {
+    node.health = failedNodeIds.has(node.id) ? 0 : 100
+    if (Array.isArray(node.clusters)) {
+      for (const cluster of node.clusters) {
+        cluster.health = node.health
+      }
+    }
+  }
+  io.emit('state', env_nodes)
 }

@@ -1,4 +1,8 @@
-const crashButton = document.getElementById('crash-power-btn')
+const crashPwrButton = document.getElementById('crash-power-btn')
+const crashWaterButton = document.getElementById('crash-water-btn')
+const crashTransitButton = document.getElementById('crash-transit-btn')
+const crashWorkButton = document.getElementById('crash-work-btn');
+
 const infoIcon = document.getElementById('info-icon')
 const infoPanel = document.getElementById('info-panel')
 const infoTableBody = document.getElementById('info-table-body')
@@ -32,9 +36,18 @@ function makeInfo (envNodes) {
   infoTableBody.replaceChildren(...rows)
 }
 
-crashButton.addEventListener('click', () => {
-  socket.emit('crash power')
-})
+const faultButtons = [
+  [crashPwrButton, 'power'],
+  [crashWaterButton, 'water'],
+  [crashTransitButton, 'transit'],
+  [crashWorkButton, 'work']
+]
+
+for (const [button, nodeId] of faultButtons) {
+  button.addEventListener('click', () => {
+    socket.emit('crash node', nodeId)
+  })
+}
 
 infoIcon.addEventListener('click', () => {
   infoPanel.hidden = !infoPanel.hidden
